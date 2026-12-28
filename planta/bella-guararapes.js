@@ -1,0 +1,91 @@
+/* Redesenho próprio a partir da planta publicada (link em "fonte"), em 25/12/2026. Metros. Formato em ../LEIA-ME.md.
+   "medidas" e "area" só trazem o que está escrito na fonte. */
+(window.PLANTAS = window.PLANTAS || {})['bella-guararapes'] = {
+  id: "bella-guararapes",
+  nome: "Bella, 37,94 m², 2 quartos",
+  tipologia: "Tipo B1/B3, sem garden",
+  fonte: {nome:'MeMude, Bella Guararapes, 2 quartos, tipo B1/B3',portal:true,url:'https://www.memude.com.br/fortaleza/guararapes/bella-guararapes/',imagem:'https://www.memude.com.br/wp-content/uploads/2026/11/bella-guararapes-planta-2-quartos-tipo-b1-b3.webp',consultado_em:'2026-12-25'},
+  sem_medidas: "total",
+  area_privativa: 37.94,
+  norte: null,
+  pe_direito: null,
+  observacao: "O lado para onde as portas abrem segue a folha desenhada na planta. ",
+  paredes: [
+    {de:[0.069,0],ate:[0.069,5.808],esp:0.139},
+    {de:[0.139,0.064],ate:[2.583,0.064],esp:0.127,tipo:'guarda-corpo'},
+    {de:[2.583,0.064],ate:[5.011,0.064],esp:0.127},
+    {de:[2.65,0],ate:[2.65,2.433],esp:0.133},
+    {de:[0,0.824],ate:[2.716,0.824],esp:0.133},
+    {de:[4.944,0],ate:[4.944,2.433],esp:0.133},
+    {de:[2.583,2.398],ate:[5.011,2.398],esp:0.069},
+    {de:[4.878,0.821],ate:[7.588,0.821],esp:0.139},
+    {de:[7.519,0.751],ate:[7.519,3.965],esp:0.139},
+    {de:[5.178,3.892],ate:[7.588,3.892],esp:0.144},
+    {de:[4.722,2.364],ate:[4.722,3.421],esp:0.081},
+    {de:[3.82,3.381],ate:[5.253,3.381],esp:0.081},
+    {de:[5.245,3.34],ate:[5.245,5.808],esp:0.133},
+    {de:[3.884,3.34],ate:[3.884,5.808],esp:0.127},
+    {de:[2.531,3.329],ate:[2.531,4.381],esp:0.069},
+    {de:[2.566,3.733],ate:[3.947,3.733],esp:0.069},
+    {de:[0,5.745],ate:[5.311,5.745],esp:0.127}
+  ],
+  pilares: [
+    [4.681,2.433,4.745,2.491],
+    [3.254,3.768,3.82,3.982],
+    [4.93,4.785,5.178,5.681]
+  ],
+  portas: [
+    {em:[3.19,2.398],largura:0.774,abre:[2.803,1.624]},
+    {em:[4.294,3.381],largura:0.682,abre:[3.953,4.063]},
+    {em:[4.722,2.869],largura:0.746,abre:[5.467,3.242]},
+    {em:[0.627,5.745],largura:0.954,abre:[0.15,4.791]}
+  ],
+  janelas: [
+    {em:[3.794,0.064],largura:1.196},
+    {em:[1.361,0.824],largura:1.751,tipo:'porta-vidro'},
+    {em:[6.054,0.821],largura:1.485},
+    {em:[5.245,4.401],largura:0.399,tipo:'alta'},
+    {em:[3.242,5.745],largura:1.04,tipo:'alta'}
+  ],
+  comodos: [
+    {id:'varanda',nome:'Varanda',piso:'ceramica',externo:true,rotulo:[1.37,0.445],contorno:[[0.139,0.127],[2.583,0.127],[2.583,0.757],[0.139,0.757]]},
+    {id:'sala',nome:'Sala de estar e jantar',piso:'madeira',curto:'Sala',rotulo:[1.774,2.815],contorno:[[0.139,0.89],[2.583,0.89],[2.583,2.433],[4.693,2.433],[4.693,3.34],[3.82,3.34],[3.82,3.699],[2.566,3.699],[2.566,3.329],[2.497,3.329],[2.497,4.358],[1.196,4.358],[1.196,5.681],[0.139,5.681]]},
+    {id:'cozinha',nome:'Cozinha e serviço',piso:'ceramica',curto:'Cozinha',rotulo:[2.352,4.78],contorno:[[2.566,3.768],[3.254,3.768],[3.254,3.982],[3.82,3.982],[3.82,5.681],[1.196,5.681],[1.196,4.358],[2.566,4.358]]},
+    {id:'quarto-1',nome:'Quarto principal',piso:'madeira',curto:'Quarto principal',rotulo:[6.34,3.104],contorno:[[5.011,0.89],[7.45,0.89],[7.45,3.82],[5.311,3.82],[5.311,3.34],[4.745,3.34],[4.745,2.433],[5.011,2.433]]},
+    {id:'quarto-2',nome:'Quarto 2',piso:'madeira',rotulo:[3.624,1.312],contorno:[[2.716,0.127],[4.878,0.127],[4.878,2.364],[2.716,2.364]]},
+    {id:'banheiro',nome:'Banheiro',piso:'ceramica',rotulo:[4.433,4.317],contorno:[[3.947,3.421],[5.178,3.421],[5.178,4.785],[4.93,4.785],[4.93,5.681],[3.947,5.681]]}
+  ],
+  moveis: [
+    {tipo:'planta',em:[0.428,0.537],tam:[0.32,0.3]},
+    {tipo:'planta',em:[2.277,0.445],tam:[0.45,0.49]},
+    {tipo:'sofa',em:[0.563,1.789],tam:[1.74,0.84],gira:270},
+    {tipo:'tapete',em:[1.367,2.008],tam:[2.01,1.89]},
+    {tipo:'mesa-centro',em:[1.578,1.731],tam:[0.37,1.14]},
+    {tipo:'rack-tv',em:[2.462,1.647],tam:[1.51,0.23],gira:90},
+    {tipo:'painel-tv',em:[2.468,1.667],tam:[1.25,0.08],gira:90},
+    {tipo:'aparador',em:[0.329,3.791],tam:[1.39,0.37],gira:270},
+    {tipo:'mesa-jantar',em:[1.899,3.843],tam:[1.17,1.6],lugares:4},
+    {tipo:'aparador',em:[3.193,3.514],tam:[1.23,0.35]},
+    {tipo:'geladeira',em:[1.65,5.326],tam:[0.6,0.64],gira:180},
+    {tipo:'bancada',em:[2.621,5.372],tam:[1.22,0.55],gira:180},
+    {tipo:'bancada-cozinha',em:[3.505,5.337],tam:[0.53,0.62],gira:180},
+    {tipo:'maquina-lavar',em:[2.904,4.112],tam:[0.63,0.66]},
+    {tipo:'tanque',em:[3.531,4.222],tam:[0.55,0.46]},
+    {tipo:'cama-solteiro',em:[3.644,0.566],tam:[0.82,1.84],gira:270},
+    {tipo:'criado',em:[2.971,1.219],tam:[0.39,0.49],gira:270},
+    {tipo:'tapete',em:[3.653,1.497],tam:[1.1,0.99]},
+    {tipo:'escrivaninha',em:[4.67,1.673],tam:[1.37,0.4],gira:90},
+    {tipo:'aparador',em:[4.739,0.558],tam:[0.84,0.27],gira:90},
+    {tipo:'cadeira',em:[4.288,1.416],tam:[0.51,0.36],gira:270},
+    {tipo:'guarda-roupa',em:[4.031,2.104],tam:[0.81,0.49],gira:180},
+    {tipo:'rack-tv',em:[5.135,1.636],tam:[1.48,0.24],gira:270},
+    {tipo:'painel-tv',em:[5.109,1.901],tam:[0.95,0.08],gira:270},
+    {tipo:'tapete',em:[6.299,2.161],tam:[1.79,2.17]},
+    {tipo:'criado',em:[7.207,1.153],tam:[0.49,0.46],gira:90},
+    {tipo:'cama-casal',em:[6.522,2.092],tam:[1.34,1.84],gira:90},
+    {tipo:'guarda-roupa',em:[6.383,3.572],tam:[2.12,0.49],gira:180},
+    {tipo:'pia',em:[4.918,3.826],tam:[0.8,0.51],gira:90},
+    {tipo:'vaso',em:[4.832,4.543],tam:[0.37,0.68],gira:90},
+    {tipo:'box',em:[4.439,5.268],tam:[0.81,0.97],gira:90}
+  ]
+};
