@@ -175,7 +175,7 @@ document.addEventListener('click', e => e.target.closest('[data-limpa]') && limp
 const grade = $('#grade'), cartoes = new Map();
 const MARCADOR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3h10v14l-5-4-5 4z"/></svg>';
 const foto = (i, alt = '') => i.planta ? `<img src="maquetes/${esc(i.id)}.webp" alt="${esc(alt)}" loading="lazy" decoding="async">` : predio(i, false, estagio(i));
-grade.innerHTML = I.map(i => `<li class="imovel" data-id="${esc(i.id)}"><div class="imovel-ceu">${foto(i)}</div>
+grade.innerHTML = I.map(i => `<li class="imovel" data-id="${esc(i.id)}"><div class="imovel-ceu${i.foto ? ' com-foto' : ''}">${i.foto ? `<img src="fotos/${esc(i.id)}.webp" alt="" width="640" height="640" loading="lazy" decoding="async">` : foto(i)}</div>
 <div class="imovel-dados"><h3><button data-abre="${esc(i.id)}">${esc(i.nome)}</button></h3><p>${esc(i.bairro)}</p><p class="preco">${preco(i)}</p><p>${esc(linha(i))}</p><p class="quando">${esc(sitCurta(i))}</p></div>
 <button class="guardar" data-guarda="${esc(i.id)}" aria-pressed="false">${MARCADOR}<span class="so-leitor">Guardar</span><span class="so-leitor"> ${esc(i.nome)}</span></button></li>`).join('');
 $$('.imovel', grade).forEach(c => cartoes.set(c.dataset.id, c));

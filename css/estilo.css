@@ -275,6 +275,7 @@ dialog{border:0;padding:0;color:var(--tinta);background:var(--papel)}dialog::bac
 .grade{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:40px 24px}
 .imovel-ceu{height:auto;aspect-ratio:4/3;display:grid;place-items:center;padding:20px;border-radius:0 0 var(--canto) 0;background:#e0e3e7}.imovel-ceu::before{background:linear-gradient(#f6e3c1,#dfe2e6)}
 .imovel-ceu img{position:relative;width:100%;height:100%;object-fit:contain;transition:scale .6s var(--suave)}
+.imovel-ceu.com-foto{padding:0;aspect-ratio:1}.com-foto img{object-fit:cover}.com-foto~.guardar:not([aria-pressed=true]){background:var(--papel)}.nota-fotos{margin:-8px 0 22px;font-size:15px;color:var(--tinta-2)}
 .imovel:hover .imovel-ceu img,.imovel:focus-within .imovel-ceu img{scale:1.05}
 .imovel-dados{border:0;padding-top:14px}.imovel h3{font:400 23px/1.15 var(--titulo);letter-spacing:0}.imovel h3 button{font:inherit}
 .preco{font-size:22px;font-weight:520;letter-spacing:-.01em}
