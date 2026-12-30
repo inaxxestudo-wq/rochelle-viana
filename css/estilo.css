@@ -343,3 +343,26 @@ dialog{border:0;padding:0;color:var(--tinta);background:var(--papel)}dialog::bac
 html:not(.js) :is(.cidade .linha-predios,.hora,.filtros,.ordem,.lugar,.guardar,.sol-controle){display:none}
 html:not(.js) .cidade{min-height:0;padding-bottom:0}html:not(.js) .cidade-texto{padding-bottom:48px}
 @media print{.topo,.filtros,.bandeja,.cidade,.lugar{display:none}}
+
+/* fotos das áreas comuns: miniaturas na ficha e visor em tela cheia */
+.areas{margin-top:28px}.areas h3{margin-top:0}
+.areas ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+.areas li:first-child:not(:nth-last-child(2)){grid-column:1/-1}
+.areas li button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.areas img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:4px;background:var(--linha);transition:opacity .25s}
+.areas li:first-child:not(:nth-last-child(2)) img{aspect-ratio:16/9}
+.areas li button:hover img{opacity:.86}
+.areas span{display:block;margin-top:7px;font-size:16px;line-height:1.35;overflow-wrap:break-word}
+.areas .link{margin-top:18px}.areas-nota{margin:14px 0 0;font-size:15px;color:var(--tinta-2)}
+.visor{inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--fundo);color:var(--papel);overflow:hidden}
+.visor[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.visor-topo,.visor-pe{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px clamp(14px,3vw,36px)}
+.visor-topo{padding-top:calc(12px + env(safe-area-inset-top,0px))}.visor-pe{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));justify-content:center}
+.visor-conta{margin:0;font-size:16px}
+.visor h2{flex:0 1 560px;min-width:0;margin:0;font-size:clamp(21px,2.4vw,30px);line-height:1.2;text-align:center;overflow-wrap:break-word}.visor h2:focus{outline:0;box-shadow:none}
+.visor .ic{flex:none;width:48px;height:48px;background:var(--papel);color:var(--tinta);border:0}.visor .ic:disabled{opacity:.3;cursor:default}
+.visor-trilho{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain;outline:0}.visor-trilho::-webkit-scrollbar{display:none}
+.visor figure{flex:0 0 100%;min-width:0;height:100%;margin:0;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;padding:0 clamp(0px,3vw,36px)}
+.visor figure>*,.visor figure::before{grid-area:1/1}.visor figure::before{content:"Abrindo a foto"}.visor .veio::before{content:none}.visor .falhou::before{content:"A foto não abriu. Confira a internet."}.visor .falhou img{visibility:hidden}
+.visor img{position:relative;display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+@media (orientation:landscape) and (max-height:500px){.visor[open]{grid-template-rows:minmax(0,1fr) auto}.visor-topo{position:absolute;inset:0 0 auto;z-index:1;pointer-events:none}.visor-topo button{pointer-events:auto}.visor-pe{padding-block:6px}.visor h2{font-size:19px}}

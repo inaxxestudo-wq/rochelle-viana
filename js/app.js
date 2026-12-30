@@ -271,6 +271,9 @@ function precoMetro(i) {
   return `<section class="leitura"><h3>Preço por m²</h3><p class="leitura-valor">${din(v)}</p><p class="leitura-texto">${texto}</p>
   <div class="metros" aria-hidden="true"><div class="metros-barras">${g.map((o, n) => `<span data-metro="${esc(o.id)}"${o === i ? ' class="este"' : ''}><i style="--v:${(m2(o) / mx * 100).toFixed(1)}%;--n:${n}"></i></span>`).join('')}<em style="bottom:${(media / mx * 100).toFixed(1)}%"><span>Média ${din(media)}</span></em></div><p class="metros-nome miudo">${DICA_METRO}</p></div></section>`;
 }
+/* fotos das áreas comuns: areas/<id>/<n>-p.webp (miniatura) e areas/<id>/<n>.webp (grande) */
+const MOSTRA = 7;
+const areas = i => { const a = i.areas; return !a?.length ? '' : `<section class="areas" aria-labelledby="ar-t"><h3 id="ar-t">Áreas comuns</h3><ul>${a.map((n, k) => `<li${k >= MOSTRA ? ' hidden' : ''}><button data-area="${k}" aria-label="Ampliar: ${esc(n)}"><img src="areas/${esc(i.id)}/${k + 1}-p.webp"${k ? '' : ` srcset="areas/${esc(i.id)}/1-p.webp 420w, areas/${esc(i.id)}/1.webp 1280w" sizes="(max-width:859px) 92vw, 42vw"`} alt="" width="420" height="315" loading="lazy" decoding="async"><span>${esc(n)}</span></button></li>`).join('')}</ul>${a.length > MOSTRA ? `<button class="link" data-mais-areas>Ver as ${a.length} fotos</button>` : ''}<p class="areas-nota">Imagens de divulgação do projeto. O prédio pronto pode ter diferenças.</p></section>`; };
 function monta(id) {
   const i = por(id); atual = id; const pos = fila.indexOf(id), a = Math.round(i.area_m2 || 0), col = Math.ceil(Math.sqrt(a * 1.25));
   const palco = $('.palco', ap); palco.style = ceu(i);
@@ -285,7 +288,7 @@ function monta(id) {
   <dl class="fatos">${fato(faixa(i.area_m2, i.area_max_m2, ' m²'), 'Área')}${fato(quartos(i), (i.quartos_max || i.quartos) === 1 && i.quartos ? 'Quarto' : 'Quartos')}${fato(i.suites ? faixa(i.suites, i.suites_max) : null, i.suites === 1 && !i.suites_max ? 'Suíte' : 'Suítes')}${fato(i.banheiros, i.banheiros === 1 ? 'Banheiro' : 'Banheiros')}${fato(i.vagas, i.vagas === 1 ? 'Vaga' : 'Vagas')}${fato(i.andares, 'Andares')}${fato(SIT[i.situacao], 'Situação')}</dl>
   ${i.preco_consulta || i.entrega_texto ? `<p class="alerta">${i.preco_consulta ? 'A construtora ainda não publicou o preço. ' : ''}${i.entrega_texto ? 'Data de entrega a confirmar.' : ''}</p>` : ''}
   <div class="acoes"><button class="link" data-guarda="${esc(id)}" aria-pressed="${g}">${g ? 'Guardado' : 'Guardar'}</button><button class="link" data-envia="${esc(id)}">Enviar este imóvel</button></div>
-  <div class="leituras">${prazo(i)}${precoMetro(i)}</div>
+  ${areas(i)}<div class="leituras">${prazo(i)}${precoMetro(i)}</div>
   ${i.lazer?.length ? `<h3>No condomínio</h3><p>${esc(i.lazer.join(', ').replace(/^./, c => c.toUpperCase()))}.</p>` : ''}${i.perto?.length ? `<h3>Por perto</h3><ul>${i.perto.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
   <p class="fonte">${i.nota ? `<strong>Atenção:</strong> ${esc(i.nota)}<br>` : ''}${i.construtora ? `Construtora: ${esc(i.construtora)}. ` : ''}${i.registro ? `Registro de incorporação informado: ${esc(i.registro)}. ` : 'Registro de incorporação: a confirmar. '}Dados de <a href="${esc(i.fonte_url)}" target="_blank" rel="noopener nofollow">${esc(i.fonte_nome)}</a>, consultados em ${i.consultado_em.split('-').reverse().join('/')}. ${i.obra_fonte_url && i.obra_fonte_url !== i.fonte_url ? `Situação da obra conferida no <a href="${esc(i.obra_fonte_url)}" target="_blank" rel="noopener nofollow">site da construtora</a>. ` : ''}Preço, disponibilidade e entrega podem ter mudado. ${i.maps_url ? `<a href="${esc(i.maps_url)}" target="_blank" rel="noopener">Abrir no Google Maps</a>. ` : ''}O desenho é uma ilustração: fachada e número de andares podem ser diferentes, e ele não mostra o andamento da obra.</p>
   <div class="barra">${i.planta ? `<button class="bt bt-sol" data-planta="${esc(id)}">Ver planta em 3D</button>` : ''}<button class="bt" data-visita="${esc(id)}">WhatsApp</button></div>`;
@@ -297,6 +300,28 @@ const mostraMetro = e => { const c = $('.metros-nome', ap), b = e.target.closest
 ap.addEventListener('pointerover', mostraMetro); ap.addEventListener('pointerdown', mostraMetro);
 ap.addEventListener('close', () => { document.body.style.overflow = ''; });
 ap.addEventListener('keydown', e => { if (e.key === 'ArrowRight') passo(1); if (e.key === 'ArrowLeft') passo(-1); });
+
+/* ---------- fotos das áreas comuns em tela cheia ---------- */
+const visor = $('.visor'), trilho = $('.visor-trilho'); let areaAtual = 0;
+function pintaArea(k) {
+  areaAtual = k; const s = [...trilho.children], n = por(atual).areas;
+  s.forEach((f, x) => { const m = $('img', f); if (Math.abs(x - k) < 2 && !m.src) { m.onload = () => f.classList.add('veio'); m.onerror = () => f.classList.add('falhou'); m.src = m.dataset.src; } f.inert = x !== k; });
+  $('#vi-t').textContent = n[k]; $('.visor-conta').textContent = `${k + 1} de ${n.length}`;
+  $('[data-anda="-1"]', visor).disabled = !k; $('[data-anda="1"]', visor).disabled = k === n.length - 1;
+  /* botão desativado perde o foco, e as setas do teclado parariam de responder */
+  if (!visor.contains(document.activeElement) || document.activeElement.disabled) $('#vi-t').focus({ preventScroll: true });
+}
+const vaiArea = (k, ja) => { const f = trilho.children[k]; if (!f) return; pintaArea(k); trilho.scrollTo({ left: k * trilho.clientWidth, behavior: ja || calmo ? 'instant' : 'smooth' }); };
+function abreArea(k) {
+  const i = por(atual);
+  trilho.innerHTML = i.areas.map((n, x) => `<figure><img data-src="areas/${esc(i.id)}/${x + 1}.webp" alt="${esc(n)}, ${esc(i.nome)}" decoding="async"></figure>`).join('');
+  visor.showModal(); acerta(visor); vaiArea(k, true); $('#vi-t').focus({ preventScroll: true });
+}
+/* o dedo rola o trilho; quando ele para, o nome e a contagem acompanham */
+let paraTrilho; trilho.addEventListener('scroll', () => { clearTimeout(paraTrilho); paraTrilho = setTimeout(() => { const k = Math.round(trilho.scrollLeft / trilho.clientWidth); if (visor.open && k !== areaAtual) pintaArea(k); }, 90); }, { passive: true });
+addEventListener('resize', () => { if (visor.open) vaiArea(areaAtual, true); });
+visor.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); vaiArea(areaAtual + d); } });
+visor.addEventListener('close', () => { trilho.innerHTML = ''; });
 
 /* ---------- planta interativa: só carrega quando alguém abre ---------- */
 const dp = $('.caixa-planta'), corpoP = $('.planta-corpo'); let modelo, pedidoP = 0;
@@ -377,6 +402,9 @@ document.addEventListener('click', e => {
   if (b = t.closest('.torre')) return abre(b.dataset.id);
   if (b = d('ver')) return cena(b.dataset.ver);
   if (b = d('passo')) return passo(+b.dataset.passo);
+  if (b = d('area')) return abreArea(+b.dataset.area);
+  if (b = d('anda')) return vaiArea(areaAtual + +b.dataset.anda);
+  if (b = d('mais-areas')) { const o = $$('.areas li[hidden]', ap); o.forEach(l => l.hidden = false); b.remove(); return $('button', o[0]).focus({ preventScroll: true }); }
   if (b = d('planta')) return abrePlanta(b.dataset.planta);
   if (b = d('visita')) return abrePedido(b.dataset.visita ? [b.dataset.visita] : sel);
   if (d('comparar')) return abreSel();
