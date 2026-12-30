@@ -111,6 +111,10 @@ const HORAS = [
 const CHAVES = ['--ceu-1', '--ceu-2', '--ceu-3', '--predio', '--lado', '--vidro', '--mar-a', '--mar-b', '--astro', '--areia'];
 const rgb = h => [1, 3, 5].map(k => parseInt(h.substr(k, 2), 16)), mist = (a, b, t) => rgb(a).map((v, k) => Math.round(v + (rgb(b)[k] - v) * t));
 const lum = c => { const [r, g, b] = c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+/* o ponto mais alto do sol fica sempre abaixo do texto, em qualquer largura */
+let topoSol = 14;
+const medeSol = () => { const c = cidade.getBoundingClientRect(), t = $('.cidade-texto', cidade).getBoundingClientRect(); topoSol = Math.min(70, (t.bottom - c.top + $('.sol', cidade).offsetWidth / 2 + 16) / c.height * 100); };
+medeSol();
 function luz(h) {
   let k = HORAS.findIndex(l => l[0] >= h); if (k < 1) k = 1;
   const a = HORAS[k - 1], b = HORAS[k], t = Math.max(0, Math.min(1, (h - a[0]) / (b[0] - a[0])));
@@ -119,7 +123,7 @@ function luz(h) {
   const l1 = lum(cor[0]), l2 = lum(cor[1]), pior = (l) => Math.min(...[l1, (l1 + l2) / 2].map(x => (Math.max(l, x) + .05) / (Math.min(l, x) + .05)));
   cidade.style.setProperty('--texto-ceu', pior(1) > pior(.02) ? '#fff' : '#161a1e');
   const dia = h >= 5 && h <= 18, p = dia ? (h - 5) / 13 : h < 5 ? .82 : .54 + (h - 18) / 12;
-  cidade.style.setProperty('--sx', 6 + 88 * p + '%'); cidade.style.setProperty('--sy', dia ? 76 - Math.sin(p * Math.PI) * 62 + '%' : '51%');
+  cidade.style.setProperty('--sx', 6 + 88 * p + '%'); cidade.style.setProperty('--sy', dia ? 76 - Math.sin(p * Math.PI) * (76 - topoSol) + '%' : Math.max(51, topoSol) + '%');
 }
 /* linha do tempo: na data de entrega prevista, o desenho vira prédio pronto. O céu vai do amanhecer à noite. */
 const marcador = $('#tempo'), saida = $('#tempo-valor'), contaProntos = $('.prontos');
@@ -130,6 +134,7 @@ function tempo(m) {
   saida.textContent = alvo === HOJE ? 'Hoje' : nomeMes(alvo); const tx = n ? `${n} de ${I.length} com entrega prevista até aqui` : 'Nenhuma entrega prevista até aqui';
   marcador.setAttribute('aria-valuetext', `${saida.textContent}, ${tx}`); contaProntos.textContent = tx;
 }
+{ const o = new ResizeObserver(() => { medeSol(); tempo(+marcador.value); }); o.observe(cidade); o.observe($('.cidade-texto', cidade)); }
 let mexeu = false; marcador.addEventListener('input', () => { mexeu = true; tempo(+marcador.value); });
 const REPOUSO = Math.round(HOJE + (FIM - HOJE) * .5);
 if (calmo) { marcador.value = REPOUSO; tempo(REPOUSO); }
@@ -245,7 +250,7 @@ const CHAVE = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="6.6" cy="
 function prazo(i) {
   const obra = i.obra_percentual == null ? '' : `<div class="obra"><p><span>Obra concluída</span><b>${num(i.obra_percentual)}%</b></p><div class="trilho" aria-hidden="true"><i style="--v:${Math.max(1.5, i.obra_percentual)}%"></i></div><p class="miudo">Informado ${i.obra_fonte_url ? `pela <a href="${esc(i.obra_fonte_url)}" target="_blank" rel="noopener nofollow">construtora</a>` : 'pela fonte'}${i.obra_percentual_em ? ' em ' + nomeMes(mes(i.obra_percentual_em)) : ''}.</p></div>`;
   const caixa = (valor, texto, resto = '') => `<section class="leitura"><h3>Entrega prevista</h3><p class="leitura-valor">${valor}</p><p class="leitura-texto">${texto}</p>${resto}${obra}</section>`;
-  if (i.entrega_texto) return caixa(esc(i.entrega_texto.replace(/^./, c => c.toUpperCase())), 'A construtora não confirma uma data única. Pergunte à Rochelle a previsão atual.');
+  if (i.entrega_texto) return caixa(esc(i.entrega_texto.replace(/^./, c => c.toUpperCase())), i.entrega_texto.includes(' ou ') ? 'A construtora não confirma uma data única. Pergunte à Rochelle a previsão atual.' : 'A data vem de um portal de imóveis, sem confirmação da construtora. Pergunte à Rochelle a previsão atual.');
   if (!i.entrega_em) return caixa('A confirmar', 'Pergunte a previsão à Rochelle.');
   const e = mes(i.entrega_em), fim = Math.floor(FIM / 12) * 12 + 12, pc = n => (n - HOJE) / (fim - HOJE) * 100;
   if (e <= HOJE) return caixa(esc(i.entrega), 'Essa data já chegou. Confirme se o prédio foi entregue.');
@@ -347,7 +352,7 @@ function tabela(recebida) {
   const g = sel.map(por), ms = g.map(m2), menorP = Math.min(...g.map(i => i.preco || Infinity)), menorM = Math.min(...ms.filter(Boolean)), so = g.length > 1;
   $('#cmp-t').textContent = recebida ? 'Imóveis escolhidos para você' : 'Imóveis guardados';
   const li = (t, fn) => `<tr role="row"><th scope="row" role="rowheader">${t}</th>${g.map((i, k) => `<td role="cell">${fn(i, k) ?? 'Não informado'}</td>`).join('')}</tr>`;
-  $('.rola', cmp).innerHTML = `<table class="comparar" role="table" style="--n:${g.length}"><thead role="rowgroup"><tr role="row"><td role="cell"></td>${g.map(i => `<th scope="col" role="columnheader"><button data-abre="${esc(i.id)}">${foto(i)}<span>${esc(i.nome)}</span></button></th>`).join('')}</tr></thead><tbody role="rowgroup">${li('Bairro', i => esc(i.bairro))}${li('Preço', i => `<span class="${so && i.preco && i.preco === menorP ? 'melhor' : ''}">${esc(precoTxt(i).replace(/^./, c => c.toUpperCase()))}</span>`)}${li('Área', i => faixa(i.area_m2, i.area_max_m2, ' m²'))}${li('Preço por m²', (i, k) => ms[k] ? `<span class="${so && ms[k] === menorM ? 'melhor' : ''}">${din(ms[k])}</span>` : null)}${li('Quartos', quartos)}${li('Suítes', i => i.suites)}${li('Vagas', i => i.vagas)}${li('Situação', i => SIT[i.situacao])}${li('Entrega prevista', i => i.entrega_texto ? esc(i.entrega_texto) + ', a confirmar' : i.entrega && esc(i.entrega))}${li('<span class="so-leitor">Ações</span>', i => `<button class="link tira" data-guarda="${esc(i.id)}">Tirar</button>`)}</tbody></table>`;
+  $('.rola', cmp).innerHTML = `<table class="comparar" role="table" style="--n:${g.length}"><thead role="rowgroup"><tr role="row"><td role="cell"></td>${g.map(i => `<th scope="col" role="columnheader"><button data-abre="${esc(i.id)}">${foto(i)}<span>${esc(i.nome)}</span></button></th>`).join('')}</tr></thead><tbody role="rowgroup">${li('Bairro', i => esc(i.bairro))}${li('Preço', i => `<span class="${so && i.preco && i.preco === menorP ? 'melhor' : ''}">${esc(precoTxt(i).replace(/^./, c => c.toUpperCase())).replace(/R\$\s?[\d.]+/, '<span class="valor">$&</span>')}</span>`)}${li('Área', i => faixa(i.area_m2, i.area_max_m2, ' m²'))}${li('Preço por m²', (i, k) => ms[k] ? `<span class="${so && ms[k] === menorM ? 'melhor' : ''}">${din(ms[k])}</span>` : null)}${li('Quartos', quartos)}${li('Suítes', i => i.suites)}${li('Vagas', i => i.vagas)}${li('Situação', i => SIT[i.situacao])}${li('Entrega prevista', i => i.entrega_texto ? esc(i.entrega_texto) + ', a confirmar' : i.entrega && esc(i.entrega))}${li('<span class="so-leitor">Ações</span>', i => `<button class="link tira" data-guarda="${esc(i.id)}">Tirar</button>`)}</tbody></table>`;
 }
 const link = ids => location.href.split('#')[0] + '#selecao=' + ids.join();
 /* no celular abre a folha de compartilhar; no computador copia o link */
@@ -361,6 +366,9 @@ const abrePedido = ids => { pedidos = ids.map(por); recado(); ped.showModal(); a
 $('#ped-envia').onclick = () => { const z = document.body.dataset.whatsapp; if (z) open(`https://wa.me/${z}?text=${encodeURIComponent(mensagem())}`, '_blank', 'noopener'); else copia(mensagem(), 'Mensagem copiada'); };
 if (document.body.dataset.whatsapp) { $('#ped-envia').textContent = 'Abrir no WhatsApp'; $('#ped-nota').hidden = true; }
 
+/* avisa que há mais colunas ao lado só quando a tabela não cabe */
+const vigiaRola = new ResizeObserver(() => { const r = $('.rola', cmp); $('.arraste', cmp).hidden = r.scrollWidth <= r.clientWidth + 1; });
+vigiaRola.observe($('.rola', cmp));
 const abreSel = recebida => { tabela(recebida); cmp.showModal(); $('.rola', cmp).scrollTop = 0; $('#cmp-t').focus({ preventScroll: true }); acerta(cmp); };
 document.addEventListener('click', e => {
   const t = e.target, d = k => t.closest(`[data-${k}]`); let b;
